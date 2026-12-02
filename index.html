@@ -1,1 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21140e">
+  <title>The Monochord Workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">A game of ear, eye &amp; steady hand</p>
+        <h1>The Monochord Workshop</h1>
+      </div>
+      <p class="edition">No. 03 <span>·</span> Est. 1887</p>
+    </header>
 
+    <section class="instrument-frame" aria-label="Monochord tuning game">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Three monochord instruments. Use W and S to choose a string, A and D to slide its bridge, Enter or Space to pluck, Shift or right-click for the felt dampener, and E for a tuning fork.">
+        Your browser does not support the HTML canvas element.
+      </canvas>
+      <button id="muteButton" class="mute-button" type="button" aria-label="Mute audio" title="Mute audio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h4l5 4V6l-5 4H4z"></path>
+          <path class="speaker-waves" d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"></path>
+        </svg>
+      </button>
+    </section>
+
+    <nav class="game-controls" aria-label="Game controls">
+      <div class="control-hints">
+        <span><kbd>W</kbd><kbd>S</kbd> Select a string</span>
+        <span><kbd>A</kbd><kbd>D</kbd> Slide bridge</span>
+        <span><kbd>Enter</kbd> Pluck</span>
+        <span><kbd>Shift</kbd> Felt dampener</span>
+        <span><kbd>E</kbd> Tuning fork</span>
+      </div>
+      <div class="actions">
+        <button id="startButton" class="button button-secondary" type="button">Begin shift</button>
+        <button id="pluckButton" class="button button-primary" type="button">Practice pluck <span aria-hidden="true">↗</span></button>
+      </div>
+    </nav>
+
+    <p id="liveStatus" class="sr-only" aria-live="polite"></p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
