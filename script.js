@@ -295,6 +295,7 @@
   let pointerRigIndex = null;
   let dampenerMouseHeld = false;
   let lastFrameTime = 0;
+  let nextTimeAnnouncement = 40;
   audioEngine.muted = loadMutePreference();
   gameState.highScores = loadHighScores();
   updateAccessibleHighScores();
@@ -1647,6 +1648,7 @@
     gameState.combo = 0;
     gameState.maxCombo = 0;
     gameState.timeLeft = 45;
+    nextTimeAnnouncement = 40;
     gameState.activeRigIndex = 0;
     gameState.totalCleanPasses = 0;
     gameState.totalPlucks = 0;
@@ -1801,6 +1803,10 @@
 
     if (gameState.status === "PLAYING") {
       gameState.timeLeft = Math.max(0, gameState.timeLeft - dt);
+      if (nextTimeAnnouncement > 0 && gameState.timeLeft <= nextTimeAnnouncement) {
+        liveStatus.textContent = `${nextTimeAnnouncement} seconds remain in the shift.`;
+        nextTimeAnnouncement -= 10;
+      }
       gameState.timeOnRig += dt;
       if (gameState.timeOnRig >= 8) {
         spawnTensionBlock(gameState.rigs[gameState.activeRigIndex]);
