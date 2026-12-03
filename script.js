@@ -443,8 +443,18 @@
   }
 
   function roundedRect(targetCtx, x, y, width, height, radius) {
+    const corner = Math.max(0, Math.min(radius, width / 2, height / 2));
     targetCtx.beginPath();
-    targetCtx.roundRect(x, y, width, height, radius);
+    targetCtx.moveTo(x + corner, y);
+    targetCtx.lineTo(x + width - corner, y);
+    targetCtx.quadraticCurveTo(x + width, y, x + width, y + corner);
+    targetCtx.lineTo(x + width, y + height - corner);
+    targetCtx.quadraticCurveTo(x + width, y + height, x + width - corner, y + height);
+    targetCtx.lineTo(x + corner, y + height);
+    targetCtx.quadraticCurveTo(x, y + height, x, y + height - corner);
+    targetCtx.lineTo(x, y + corner);
+    targetCtx.quadraticCurveTo(x, y, x + corner, y);
+    targetCtx.closePath();
   }
 
   function drawBoard(targetCtx, rig, index, active) {
@@ -898,7 +908,7 @@
     targetCtx.fill();
     targetCtx.save();
     targetCtx.beginPath();
-    targetCtx.roundRect(barX, barY, barWidth, 8, 3);
+    roundedRect(targetCtx, barX, barY, barWidth, 8, 3);
     targetCtx.clip();
     targetCtx.fillStyle = "#9c652e";
     targetCtx.fillRect(barX, barY, barSplit, 8);
