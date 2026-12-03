@@ -276,6 +276,7 @@
   const startButton = document.getElementById("startButton");
   const pauseButton = document.getElementById("pauseButton");
   const dampenerButton = document.getElementById("dampenerButton");
+  const shareButton = document.getElementById("shareButton");
   const pluckButton = document.getElementById("pluckButton");
   const muteButton = document.getElementById("muteButton");
   const liveStatus = document.getElementById("liveStatus");
@@ -1554,6 +1555,7 @@
     pluckButton.disabled = true;
     pauseButton.disabled = true;
     dampenerButton.disabled = true;
+    shareButton.hidden = false;
     startButton.textContent = "Begin another shift";
     liveStatus.textContent = `Shift complete. ${gameState.earnedTitle}. Final score ${gameState.score}, accuracy ${gameState.finalAccuracy.toFixed(1)} percent.`;
     saveHighScores();
@@ -1660,6 +1662,7 @@
     dampenerButton.disabled = false;
     dampenerButton.setAttribute("aria-pressed", "false");
     dampenerButton.classList.remove("is-active");
+    shareButton.hidden = true;
     pauseButton.textContent = "Pause";
     pluckButton.innerHTML = 'Pluck string <span aria-hidden="true">↗</span>';
     const audioReady = audioEngine.initialize();
@@ -2069,6 +2072,23 @@
     muteButton.setAttribute("aria-pressed", String(isMuted));
     muteButton.title = isMuted ? "Unmute audio" : "Mute audio";
   }
+
+  async function copyShiftSummary() {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      liveStatus.textContent = "Clipboard access is unavailable in this browser.";
+      return;
+    }
+    const summary = `The Monochord Workshop: ${gameState.score} points, ${gameState.maxCombo} best streak, ${gameState.finalAccuracy.toFixed(1)}% accuracy.`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      liveStatus.textContent = "Shift summary copied to the clipboard.";
+    } catch (error) {
+      console.error("Could not copy workshop score.", error);
+      liveStatus.textContent = "The shift summary could not be copied.";
+    }
+  }
+
+  shareButton.addEventListener("click", copyShiftSummary);
 
   makeBackground();
   pluckButton.disabled = false;
