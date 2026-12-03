@@ -1672,7 +1672,7 @@
     if (gameState.status === "PLAYING") {
       gameState.status = "PAUSED";
       keysDown.clear();
-      pointerRigIndex = null;
+      cancelPointerDrag();
       dampenerMouseHeld = false;
       dampenerButton.setAttribute("aria-pressed", "false");
       dampenerButton.classList.remove("is-active");
@@ -1905,6 +1905,15 @@
     rig.dragTarget = Math.max(0.1, Math.min(0.9, (point.x - STRING_START) / STRING_LENGTH));
   }
 
+  function cancelPointerDrag() {
+    if (pointerRigIndex !== null) {
+      const rig = gameState.rigs[pointerRigIndex];
+      rig.dragTarget = null;
+      rig.bridgeVelocity = 0;
+    }
+    pointerRigIndex = null;
+  }
+
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "enter", " ", "e", "p"].includes(key)) {
@@ -1951,6 +1960,7 @@
   });
   window.addEventListener("blur", () => {
     keysDown.clear();
+    cancelPointerDrag();
     dampenerMouseHeld = false;
     dampenerButton.setAttribute("aria-pressed", "false");
     dampenerButton.classList.remove("is-active");
@@ -2013,8 +2023,12 @@
     }
   });
   canvas.addEventListener("pointercancel", () => {
-    if (pointerRigIndex !== null) finishPointerDrag(gameState.rigs[pointerRigIndex]);
-    pointerRigIndex = null;
+    cancelPointerDrag();
+    dampenerMouseHeld = false;
+    audioEngine.stopDampenerRub();
+  });
+  canvas.addEventListener("lostpointercapture", () => {
+    cancelPointerDrag();
     dampenerMouseHeld = false;
     audioEngine.stopDampenerRub();
   });
@@ -2040,6 +2054,7 @@
   };
   dampenerButton.addEventListener("pointerup", releaseDampenerButton);
   dampenerButton.addEventListener("pointercancel", releaseDampenerButton);
+  dampenerButton.addEventListener("lostpointercapture", releaseDampenerButton);
   pluckButton.addEventListener("click", pluckActiveRig);
   muteButton.addEventListener("click", () => {
     audioEngine.setMuted(!audioEngine.muted);
