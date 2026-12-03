@@ -279,6 +279,7 @@
   const muteButton = document.getElementById("muteButton");
   const liveStatus = document.getElementById("liveStatus");
   const HIGH_SCORE_KEY = "monochord-workshop-high-scores-v1";
+  const MUTE_PREFERENCE_KEY = "monochord-workshop-muted-v1";
   const background = document.createElement("canvas");
   background.width = WIDTH;
   background.height = HEIGHT;
@@ -288,7 +289,27 @@
   let pointerRigIndex = null;
   let dampenerMouseHeld = false;
   let lastFrameTime = 0;
+  audioEngine.muted = loadMutePreference();
   gameState.highScores = loadHighScores();
+
+  function loadMutePreference() {
+    try {
+      return localStorage.getItem(MUTE_PREFERENCE_KEY) === "true";
+    } catch (error) {
+      console.error("Could not load audio preference.", error);
+      liveStatus.textContent = "Audio preference could not be loaded from this browser.";
+      return false;
+    }
+  }
+
+  function saveMutePreference() {
+    try {
+      localStorage.setItem(MUTE_PREFERENCE_KEY, String(audioEngine.muted));
+    } catch (error) {
+      console.error("Could not save audio preference.", error);
+      liveStatus.textContent = "Audio preference could not be saved in this browser.";
+    }
+  }
 
   function loadHighScores() {
     try {
@@ -2012,6 +2033,7 @@
   pluckButton.addEventListener("click", pluckActiveRig);
   muteButton.addEventListener("click", () => {
     audioEngine.setMuted(!audioEngine.muted);
+    saveMutePreference();
     updateMuteButton();
   });
 
@@ -2019,6 +2041,7 @@
     const isMuted = audioEngine.muted;
     muteButton.classList.toggle("is-muted", isMuted);
     muteButton.setAttribute("aria-label", isMuted ? "Unmute audio" : "Mute audio");
+    muteButton.setAttribute("aria-pressed", String(isMuted));
     muteButton.title = isMuted ? "Unmute audio" : "Mute audio";
   }
 
