@@ -1367,7 +1367,7 @@
     gameState.maxCombo = Math.max(gameState.combo, gameState.maxCombo);
     gameState.totalCleanPasses += 1;
     if (gameState.totalCleanPasses % 4 === 0) updateDifficulty();
-    const points = 100 * gameState.combo;
+    const points = 100 * Math.min(8, gameState.combo);
     gameState.score += points;
     gameState.timeLeft = Math.min(60, gameState.timeLeft + 2.5);
     gameState.timeOnRig = 0;
