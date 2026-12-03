@@ -266,10 +266,13 @@ kbd {
 
   .actions {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .actions .button {
-    flex: 1;
+    flex: 1 1 135px;
+    min-height: 44px;
   }
 }
 
