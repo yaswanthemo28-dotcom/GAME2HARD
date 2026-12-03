@@ -6,6 +6,7 @@
   const STRING_START = 180;
   const STRING_END = 1100;
   const STRING_LENGTH = STRING_END - STRING_START;
+  const MAX_TENSION_BLOCKS = 8;
   const RULER_MARKS = [
     { value: 1 / 5, label: "1/5" },
     { value: 1 / 4, label: "1/4" },
@@ -1414,6 +1415,7 @@
   }
 
   function spawnTensionBlock(rig) {
+    if (rig.tensionBlocks.length >= MAX_TENSION_BLOCKS) return;
     const gap = 0.1;
     const ranges = [
       { side: -1, min: 0.1, max: rig.bridgePos - gap },
