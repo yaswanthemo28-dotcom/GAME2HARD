@@ -333,7 +333,7 @@
           title: entry.title,
           date: typeof entry.date === "string" ? entry.date : ""
         }))
-        .sort((a, b) => b.score - a.score)
+        .sort((a, b) => b.score - a.score || b.maxCombo - a.maxCombo)
         .slice(0, 5);
     } catch (error) {
       console.error("Could not load workshop high scores.", error);
@@ -1574,10 +1574,13 @@
       title: gameState.earnedTitle,
       date: new Date().toLocaleDateString()
     };
-    if (gameState.score > 0 &&
-        (gameState.highScores.length < 5 || gameState.score > gameState.highScores[gameState.highScores.length - 1].score)) {
+    const lastPlace = gameState.highScores[gameState.highScores.length - 1];
+    const earnsPlace = gameState.highScores.length < 5 ||
+      gameState.score > lastPlace.score ||
+      (gameState.score === lastPlace.score && gameState.maxCombo > lastPlace.maxCombo);
+    if (gameState.score > 0 && earnsPlace) {
       gameState.highScores.push(entry);
-      gameState.highScores.sort((a, b) => b.score - a.score);
+      gameState.highScores.sort((a, b) => b.score - a.score || b.maxCombo - a.maxCombo);
       gameState.highScores = gameState.highScores.slice(0, 5);
     }
     gameState.scoreSaved = true;
