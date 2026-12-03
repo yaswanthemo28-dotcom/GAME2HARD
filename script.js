@@ -273,6 +273,7 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const startButton = document.getElementById("startButton");
+  const pauseButton = document.getElementById("pauseButton");
   const pluckButton = document.getElementById("pluckButton");
   const muteButton = document.getElementById("muteButton");
   const liveStatus = document.getElementById("liveStatus");
@@ -939,6 +940,17 @@
 
   function drawStatusOverlay(targetCtx) {
     if (gameState.status === "PLAYING") return;
+    if (gameState.status === "PAUSED") {
+      drawParchmentCard(targetCtx, 320, 284, 640, 152);
+      targetCtx.textAlign = "center";
+      targetCtx.fillStyle = "#392516";
+      targetCtx.font = "bold 28px Georgia, serif";
+      targetCtx.fillText("Shift paused", WIDTH / 2, 337);
+      targetCtx.fillStyle = "#75522e";
+      targetCtx.font = "12px 'DM Mono', monospace";
+      targetCtx.fillText("Press P, Enter, or Resume to continue", WIDTH / 2, 377);
+      return;
+    }
     if (gameState.status === "START") {
       drawParchmentCard(targetCtx, 206, 310, 868, 306);
       targetCtx.textAlign = "center";
@@ -1508,6 +1520,7 @@
     }
     gameState.scoreSaved = true;
     pluckButton.disabled = true;
+    pauseButton.disabled = true;
     startButton.textContent = "Begin another shift";
     liveStatus.textContent = `Shift complete. ${gameState.earnedTitle}. Final score ${gameState.score}, accuracy ${gameState.finalAccuracy.toFixed(1)} percent.`;
     saveHighScores();
@@ -1610,11 +1623,32 @@
     gameState.chimes.length = 0;
     startButton.textContent = "Restart shift";
     pluckButton.disabled = false;
+    pauseButton.disabled = false;
+    pauseButton.textContent = "Pause";
     pluckButton.innerHTML = 'Pluck string <span aria-hidden="true">↗</span>';
     const audioReady = audioEngine.initialize();
     liveStatus.textContent = audioReady
       ? "Shift started. Tune the active string to the Fifth."
       : "Shift started. Audio is unavailable in this browser.";
+  }
+
+  function togglePause() {
+    if (gameState.status === "PLAYING") {
+      gameState.status = "PAUSED";
+      keysDown.clear();
+      pointerRigIndex = null;
+      dampenerMouseHeld = false;
+      audioEngine.stopDampenerRub();
+      pauseButton.textContent = "Resume";
+      liveStatus.textContent = "Shift paused.";
+    } else if (gameState.status === "PAUSED") {
+      gameState.status = "PLAYING";
+      lastFrameTime = 0;
+      pauseButton.textContent = "Pause";
+      liveStatus.textContent = "Shift resumed.";
+    } else {
+      return;
+    }
   }
 
   function setActiveRig(index) {
@@ -1688,6 +1722,7 @@
   }
 
   function update(dt) {
+    if (gameState.status === "PAUSED") return;
     gameState.bonusBannerTimer = Math.max(0, gameState.bonusBannerTimer - dt);
     gameState.cameraShake *= Math.exp(-10 * dt);
     if (gameState.cameraShake < 0.05) gameState.cameraShake = 0;
@@ -1834,12 +1869,17 @@
 
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "enter", " ", "e"].includes(key)) {
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "enter", " ", "e", "p"].includes(key)) {
       event.preventDefault();
     }
     audioEngine.initialize();
+    if (key === "p" && !event.repeat) {
+      togglePause();
+      return;
+    }
     if ((key === "enter" || key === " ") && !event.repeat) {
-      if (gameState.status !== "PLAYING") resetGame();
+      if (gameState.status === "START" || gameState.status === "GAMEOVER") resetGame();
+      else if (gameState.status === "PAUSED") togglePause();
       else pluckActiveRig();
       return;
     }
@@ -1935,6 +1975,7 @@
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
   startButton.addEventListener("click", resetGame);
+  pauseButton.addEventListener("click", togglePause);
   pluckButton.addEventListener("click", pluckActiveRig);
   muteButton.addEventListener("click", () => {
     audioEngine.setMuted(!audioEngine.muted);
