@@ -1694,6 +1694,7 @@
     pluckButton.disabled = false;
     pauseButton.disabled = false;
     dampenerButton.disabled = false;
+    pauseButton.setAttribute("aria-pressed", "false");
     dampenerButton.setAttribute("aria-pressed", "false");
     dampenerButton.classList.remove("is-active");
     shareButton.hidden = true;
@@ -1715,11 +1716,13 @@
       dampenerButton.classList.remove("is-active");
       audioEngine.stopDampenerRub();
       pauseButton.textContent = "Resume";
+      pauseButton.setAttribute("aria-pressed", "true");
       liveStatus.textContent = "Shift paused.";
     } else if (gameState.status === "PAUSED") {
       gameState.status = "PLAYING";
       lastFrameTime = 0;
       pauseButton.textContent = "Pause";
+      pauseButton.setAttribute("aria-pressed", "false");
       liveStatus.textContent = "Shift resumed.";
     } else {
       return;
