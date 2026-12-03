@@ -1003,7 +1003,7 @@
       targetCtx.fillText("Shift paused", WIDTH / 2, 337);
       targetCtx.fillStyle = "#75522e";
       targetCtx.font = "12px 'DM Mono', monospace";
-      targetCtx.fillText("Press P, Enter, or Resume to continue", WIDTH / 2, 377);
+      targetCtx.fillText("Press P, Escape, Enter, or Resume to continue", WIDTH / 2, 377);
       return;
     }
     if (gameState.status === "START") {
@@ -1954,11 +1954,11 @@
 
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "enter", " ", "e", "p"].includes(key)) {
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "enter", " ", "e", "p", "escape"].includes(key)) {
       event.preventDefault();
     }
     audioEngine.initialize();
-    if (key === "p" && !event.repeat) {
+    if ((key === "p" || key === "escape") && !event.repeat) {
       togglePause();
       return;
     }
