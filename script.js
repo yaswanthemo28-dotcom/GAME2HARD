@@ -1096,7 +1096,8 @@
         const isCurrent = gameState.newRecord && index === 0 && entry.score === gameState.score;
         targetCtx.fillStyle = isCurrent ? "#3d7a47" : "#513820";
         targetCtx.font = isCurrent ? "bold 10px 'DM Mono', monospace" : "10px 'DM Mono', monospace";
-        targetCtx.fillText(`${String(index + 1).padStart(2, "0")}   ${String(entry.score).padStart(6, "0")}   ${entry.title}`, 270, y);
+        const date = entry.date ? `  ${entry.date}` : "";
+        targetCtx.fillText(`${String(index + 1).padStart(2, "0")}   ${String(entry.score).padStart(6, "0")}   ${entry.maxCombo}x   ${entry.title}${date}`, 270, y);
       });
     }
 
