@@ -280,6 +280,7 @@
   const pluckButton = document.getElementById("pluckButton");
   const muteButton = document.getElementById("muteButton");
   const liveStatus = document.getElementById("liveStatus");
+  const accessibleHighScores = document.getElementById("accessibleHighScores");
   const HIGH_SCORE_KEY = "monochord-workshop-high-scores-v1";
   const MUTE_PREFERENCE_KEY = "monochord-workshop-muted-v1";
   const reducedMotionQuery = typeof window.matchMedia === "function"
@@ -296,6 +297,7 @@
   let lastFrameTime = 0;
   audioEngine.muted = loadMutePreference();
   gameState.highScores = loadHighScores();
+  updateAccessibleHighScores();
 
   function loadMutePreference() {
     try {
@@ -346,6 +348,21 @@
       console.error("Could not save workshop high scores.", error);
       liveStatus.textContent = "High scores could not be saved in this browser.";
     }
+  }
+
+  function updateAccessibleHighScores() {
+    accessibleHighScores.replaceChildren();
+    if (gameState.highScores.length === 0) {
+      const emptyEntry = document.createElement("li");
+      emptyEntry.textContent = "No saved scores yet.";
+      accessibleHighScores.appendChild(emptyEntry);
+      return;
+    }
+    gameState.highScores.forEach((entry, index) => {
+      const scoreEntry = document.createElement("li");
+      scoreEntry.textContent = `Place ${index + 1}: ${entry.score} points, ${entry.title}, best streak ${entry.maxCombo}.`;
+      accessibleHighScores.appendChild(scoreEntry);
+    });
   }
 
   function makeBackground() {
@@ -1559,6 +1576,7 @@
     startButton.textContent = "Begin another shift";
     liveStatus.textContent = `Shift complete. ${gameState.earnedTitle}. Final score ${gameState.score}, accuracy ${gameState.finalAccuracy.toFixed(1)} percent.`;
     saveHighScores();
+    updateAccessibleHighScores();
   }
 
   function pluckActiveRig() {
