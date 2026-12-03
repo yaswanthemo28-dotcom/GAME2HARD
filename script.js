@@ -1916,6 +1916,12 @@
     dampenerMouseHeld = false;
     audioEngine.stopDampenerRub();
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && gameState.status === "PLAYING") {
+      togglePause();
+      liveStatus.textContent = "Shift paused because this tab is hidden.";
+    }
+  });
 
   canvas.addEventListener("pointerdown", (event) => {
     if (gameState.status === "START") {
