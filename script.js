@@ -280,6 +280,9 @@
   const liveStatus = document.getElementById("liveStatus");
   const HIGH_SCORE_KEY = "monochord-workshop-high-scores-v1";
   const MUTE_PREFERENCE_KEY = "monochord-workshop-muted-v1";
+  const reducedMotionQuery = typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
   const background = document.createElement("canvas");
   background.width = WIDTH;
   background.height = HEIGHT;
@@ -1148,7 +1151,7 @@
 
   function render() {
     ctx.save();
-    if (gameState.cameraShake > 0) {
+    if (gameState.cameraShake > 0 && !(reducedMotionQuery && reducedMotionQuery.matches)) {
       ctx.translate(
         (Math.random() * 2 - 1) * gameState.cameraShake,
         (Math.random() * 2 - 1) * gameState.cameraShake
@@ -1159,7 +1162,7 @@
     gameState.rigs.forEach((rig, index) => drawBoard(ctx, rig, index, index === gameState.activeRigIndex));
     drawBottomBar(ctx);
     drawFeedback(ctx);
-    renderParticles(ctx);
+    if (!(reducedMotionQuery && reducedMotionQuery.matches)) renderParticles(ctx);
     drawStatusOverlay(ctx);
     ctx.restore();
   }
@@ -1169,6 +1172,7 @@
   }
 
   function addParticles(x, y, color, count) {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     for (let i = 0; i < count; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 25 + Math.random() * 110;
@@ -1187,6 +1191,7 @@
   }
 
   function addNoteGlyphs(x, y) {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     for (let i = 0; i < 5; i += 1) {
       gameState.particles.push({
         type: "note",
@@ -1205,6 +1210,7 @@
   }
 
   function addElectricalArcs(x, y) {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     for (let i = 0; i < 4; i += 1) {
       const direction = Math.random() < 0.5 ? -1 : 1;
       const length = 11 + Math.random() * 14;
@@ -1224,6 +1230,7 @@
   }
 
   function addDustParticles(x, y) {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     for (let i = 0; i < 3; i += 1) {
       gameState.particles.push({
         type: "dust",
@@ -1334,6 +1341,7 @@
   }
 
   function triggerJuice() {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     gameState.hitStopTimer = Math.max(gameState.hitStopTimer, 0.035);
     gameState.cameraShake = Math.max(gameState.cameraShake, 6);
   }
