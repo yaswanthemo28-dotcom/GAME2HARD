@@ -274,6 +274,7 @@
   const ctx = canvas.getContext("2d");
   const startButton = document.getElementById("startButton");
   const pauseButton = document.getElementById("pauseButton");
+  const dampenerButton = document.getElementById("dampenerButton");
   const pluckButton = document.getElementById("pluckButton");
   const muteButton = document.getElementById("muteButton");
   const liveStatus = document.getElementById("liveStatus");
@@ -1521,6 +1522,7 @@
     gameState.scoreSaved = true;
     pluckButton.disabled = true;
     pauseButton.disabled = true;
+    dampenerButton.disabled = true;
     startButton.textContent = "Begin another shift";
     liveStatus.textContent = `Shift complete. ${gameState.earnedTitle}. Final score ${gameState.score}, accuracy ${gameState.finalAccuracy.toFixed(1)} percent.`;
     saveHighScores();
@@ -1624,6 +1626,9 @@
     startButton.textContent = "Restart shift";
     pluckButton.disabled = false;
     pauseButton.disabled = false;
+    dampenerButton.disabled = false;
+    dampenerButton.setAttribute("aria-pressed", "false");
+    dampenerButton.classList.remove("is-active");
     pauseButton.textContent = "Pause";
     pluckButton.innerHTML = 'Pluck string <span aria-hidden="true">↗</span>';
     const audioReady = audioEngine.initialize();
@@ -1638,6 +1643,8 @@
       keysDown.clear();
       pointerRigIndex = null;
       dampenerMouseHeld = false;
+      dampenerButton.setAttribute("aria-pressed", "false");
+      dampenerButton.classList.remove("is-active");
       audioEngine.stopDampenerRub();
       pauseButton.textContent = "Resume";
       liveStatus.textContent = "Shift paused.";
@@ -1914,6 +1921,8 @@
   window.addEventListener("blur", () => {
     keysDown.clear();
     dampenerMouseHeld = false;
+    dampenerButton.setAttribute("aria-pressed", "false");
+    dampenerButton.classList.remove("is-active");
     audioEngine.stopDampenerRub();
   });
   document.addEventListener("visibilitychange", () => {
@@ -1982,6 +1991,24 @@
 
   startButton.addEventListener("click", resetGame);
   pauseButton.addEventListener("click", togglePause);
+  dampenerButton.addEventListener("pointerdown", (event) => {
+    if (gameState.status !== "PLAYING") return;
+    dampenerMouseHeld = true;
+    dampenerButton.setAttribute("aria-pressed", "true");
+    dampenerButton.classList.add("is-active");
+    dampenerButton.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  const releaseDampenerButton = (event) => {
+    dampenerMouseHeld = false;
+    dampenerButton.setAttribute("aria-pressed", "false");
+    dampenerButton.classList.remove("is-active");
+    if (event && dampenerButton.hasPointerCapture(event.pointerId)) {
+      dampenerButton.releasePointerCapture(event.pointerId);
+    }
+  };
+  dampenerButton.addEventListener("pointerup", releaseDampenerButton);
+  dampenerButton.addEventListener("pointercancel", releaseDampenerButton);
   pluckButton.addEventListener("click", pluckActiveRig);
   muteButton.addEventListener("click", () => {
     audioEngine.setMuted(!audioEngine.muted);
